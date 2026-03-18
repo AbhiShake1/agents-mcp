@@ -20,6 +20,7 @@ export const AgentsCapabilitiesInput = z.object({}).describe(
 export const CapabilityDeclaration = z.object({
   id: CapabilityId,
   version: z.string().describe("Semver of the capability implementation"),
+  metadata: z.record(z.unknown()).optional().describe("Provider-specific metadata for this capability"),
 });
 
 export const AgentsCapabilitiesOutput = z.object({
@@ -29,6 +30,7 @@ export const AgentsCapabilitiesOutput = z.object({
   provider_version: z.string().describe("Provider's own version"),
   capabilities: z.array(CapabilityDeclaration),
   platform: z.enum(["darwin", "linux", "win32", "headless"]).optional(),
+  metadata: z.record(z.unknown()).optional().describe("Provider-level metadata (status, UI hints, extensions, etc.)"),
 });
 
 export type AgentsCapabilitiesOutput = z.infer<typeof AgentsCapabilitiesOutput>;
