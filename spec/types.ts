@@ -22,7 +22,6 @@ export const CapabilityId = z.enum([
   "agent-orchestration",
   "coordination",
   "browser-automation",
-  "sidebar-metadata",
 ]);
 export type CapabilityId = z.infer<typeof CapabilityId>;
 
