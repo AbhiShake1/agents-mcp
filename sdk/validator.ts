@@ -11,7 +11,6 @@ import { TERMINAL_ENVIRONMENT_TOOLS } from "../spec/capabilities/terminal-enviro
 import { AGENT_ORCHESTRATION_TOOLS } from "../spec/capabilities/agent-orchestration.js";
 import { COORDINATION_TOOLS } from "../spec/capabilities/coordination.js";
 import { BROWSER_AUTOMATION_TOOLS } from "../spec/capabilities/browser-automation.js";
-import { SIDEBAR_METADATA_TOOLS } from "../spec/capabilities/sidebar-metadata.js";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -44,7 +43,6 @@ const REGISTRIES: Record<CapabilityId, Record<string, { input: z.ZodType; output
   "agent-orchestration": AGENT_ORCHESTRATION_TOOLS,
   coordination: COORDINATION_TOOLS,
   "browser-automation": BROWSER_AUTOMATION_TOOLS,
-  "sidebar-metadata": SIDEBAR_METADATA_TOOLS,
 };
 
 // ---------------------------------------------------------------------------
