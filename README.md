@@ -21,8 +21,7 @@ This repo defines **capability profiles** — composable contracts that provider
 │   │            agents-mcp spec (this repo)          │   │
 │   │                                                 │   │
 │   │  terminal-environment  ·  agent-orchestration   │   │
-│   │  coordination  ·  browser-automation            │   │
-│   │  sidebar-metadata                               │   │
+│   │  coordination  ·  metadata (generic)            │   │
 │   └─────────────────────────────────────────────────┘   │
 │                         │                               │
 │           providers implement these profiles            │
@@ -108,37 +107,35 @@ Multi-agent messaging, file claims, shared memory, tasks, and goals.
 | `coord_list_goals` | List goals |
 | `coord_get_goal` | Fetch goal details |
 
-### `browser-automation` (Optional extension)
+### Generic Metadata
 
-Embedded browser control. Not all providers support this.
+Instead of dedicated capability profiles for sidebar UI, browser automation, or other provider-specific features, the spec provides a generic `metadata` field at two levels:
 
-| Tool | Description |
-|---|---|
-| `browser_open` | Open browser surface |
-| `browser_navigate` | Navigate (goto/back/forward/reload) |
-| `browser_snapshot` | Accessibility tree snapshot |
-| `browser_screenshot` | Capture page screenshot |
-| `browser_eval` | Execute JavaScript |
-| `browser_click` | Click element |
-| `browser_fill` | Fill input field |
-| `browser_type` | Type text key-by-key |
-| `browser_wait` | Wait for condition |
-| `browser_get` | Get page data |
+- **Per-capability**: Each `CapabilityDeclaration` has an optional `metadata: Record<string, unknown>` field for capability-specific extensions.
+- **Provider-level**: The `AgentsCapabilitiesOutput` has an optional `metadata: Record<string, unknown>` field for provider-wide extensions (status badges, UI hints, browser config, etc.).
 
-### `sidebar-metadata` (Optional extension)
+This keeps the spec focused on interoperable contracts while giving providers full flexibility to surface custom features.
 
-Status badges, progress bars, logs, and notifications.
-
-| Tool | Description |
-|---|---|
-| `sidebar_set_status` | Set status badge |
-| `sidebar_clear_status` | Remove status badge |
-| `sidebar_list_status` | List status badges |
-| `sidebar_set_progress` | Set progress bar |
-| `sidebar_clear_progress` | Remove progress bar |
-| `sidebar_log` | Append log entry |
-| `sidebar_notify` | Show notification |
-| `sidebar_clear_notifications` | Clear notifications |
+```json
+{
+  "ok": true,
+  "spec_version": "0.1.0",
+  "provider": "cmux",
+  "provider_version": "1.2.3",
+  "capabilities": [
+    {
+      "id": "terminal-environment",
+      "version": "0.1.0",
+      "metadata": { "supports_tabs": true, "sidebar": true }
+    },
+    { "id": "agent-orchestration", "version": "0.1.0" }
+  ],
+  "metadata": {
+    "browser": { "engine": "playwright", "headless": true },
+    "sidebar": { "status_badges": true, "progress_bars": true }
+  }
+}
+```
 
 ## Discovery
 
@@ -152,9 +149,7 @@ Every conforming provider MUST expose `agents_capabilities`:
   "provider_version": "1.2.3",
   "capabilities": [
     { "id": "terminal-environment", "version": "0.1.0" },
-    { "id": "agent-orchestration", "version": "0.1.0" },
-    { "id": "browser-automation", "version": "0.1.0" },
-    { "id": "sidebar-metadata", "version": "0.1.0" }
+    { "id": "agent-orchestration", "version": "0.1.0" }
   ],
   "platform": "darwin"
 }
@@ -232,16 +227,17 @@ printReport(report);
 3. **Schema-first** — Every tool has Zod input/output schemas. Validation is free.
 4. **Discovery-driven** — Consumers never guess. Call `agents_capabilities` first.
 5. **Provider-agnostic** — The spec doesn't care if you're cmux, wezterm, or something that doesn't exist yet.
+6. **Metadata over profiles** — Provider-specific features (sidebar UI, browser automation) belong in the generic `metadata` field, not as dedicated capability profiles.
 
 ## Provider Mapping
 
 How existing providers map to spec capabilities:
 
-| Provider | terminal-environment | agent-orchestration | coordination | browser-automation | sidebar-metadata |
-|---|---|---|---|---|---|
-| cmux-agent-mcp | Yes | Yes | — | Yes | Yes |
-| wezterm-agent-mcp | Yes | Yes | — | — | — |
-| macp-agent-mcp | — | — | Yes | — | — |
+| Provider | terminal-environment | agent-orchestration | coordination |
+|---|---|---|---|
+| cmux-agent-mcp | Yes | Yes | — |
+| wezterm-agent-mcp | Yes | Yes | — |
+| macp-agent-mcp | — | — | Yes |
 
 ## License
 
